@@ -1,0 +1,20 @@
+[
+  {
+    "source": "造字工房刻宋体.otf",
+    "file": "heading-grace.woff2",
+    "family": "Portfolio Heading",
+    "weight": 400,
+    "sourceBytes": 2459896,
+    "webBytes": 168644,
+    "glyphCount": 767
+  },
+  {
+    "source": "方正兰亭细黑_GBK.TTF",
+    "file": "text-refined.woff2",
+    "family": "Portfolio Text",
+    "weight": 300,
+    "sourceBytes": 5658228,
+    "webBytes": 58584,
+    "glyphCount": 771
+  }
+]

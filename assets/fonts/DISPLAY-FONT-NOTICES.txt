@@ -1,0 +1,6 @@
+方正兰亭超细黑简体.TTF
+The original glyphs and font name tables are retained. Only the container compression format is changed.
+
+Copyright(c) Beijing Founder Electronics Co.,Ltd.2009
+FZLanTingHeiS-UL-GB
+方正兰亭超细黑简体
