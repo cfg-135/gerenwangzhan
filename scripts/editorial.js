@@ -530,9 +530,9 @@
             title: s.title,
             desc: s.desc,
             meta: [
-                ['所属模块', s.module],
-                ['原型规模', '77 页 · 253 交互'],
-                ['交付形态', '静态可点原型']
+                ['我的职责', '交互设计与多端原型'],
+                ['设计规模', '77 页 · 253 交互'],
+                ['项目架构', 'iOS / watchOS · 后端与大模型 API']
             ]
         }));
         openLightbox(items, startIdx);
