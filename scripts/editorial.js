@@ -370,6 +370,57 @@
         document.getElementById('certsGrid')?.classList.toggle('is-hidden', view !== 'grid');
     }
 
+    function initCertMarqueeMotion(rowTop, rowBottom) {
+        const stage = document.getElementById('certsMarqueeStage');
+        if (!stage || !rowTop || !rowBottom) return;
+
+        const tracks = [
+            { el: rowTop, dir: 1, baseSpeed: 76, pos: 0, factor: 1, targetFactor: 1, half: 0 },
+            { el: rowBottom, dir: -1, baseSpeed: 68, pos: 0, factor: 1, targetFactor: 1, half: 0 }
+        ];
+
+        function measure() {
+            tracks.forEach((t) => {
+                const midCard = t.el.children[8];
+                t.half = midCard && midCard.offsetLeft > 0 ? midCard.offsetLeft : t.el.scrollWidth / 2;
+            });
+        }
+        measure();
+        window.addEventListener('resize', measure, { passive: true });
+
+        tracks.forEach((t) => {
+            t.el.addEventListener('pointerenter', () => { t.targetFactor = 0.14; });
+            t.el.addEventListener('pointerleave', () => { t.targetFactor = 1.0; });
+        });
+
+        let inView = true;
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries) => {
+                inView = entries[0]?.isIntersecting ?? true;
+            }, { threshold: 0.01 }).observe(stage);
+        }
+
+        let lastNow = performance.now();
+        function tickMarquee(now) {
+            requestAnimationFrame(tickMarquee);
+            const dt = Math.min((now - lastNow) / 1000, 0.05);
+            lastNow = now;
+
+            if (!inView || activeCertView !== 'marquee') return;
+            tracks.forEach((t) => {
+                if (t.half <= 0) measure();
+                if (t.half <= 0) return;
+
+                t.factor += (t.targetFactor - t.factor) * 0.08;
+                t.pos += t.dir * t.baseSpeed * t.factor * dt;
+                // Sub-pixel seamless wrap using exact duplicate start offset
+                t.pos = ((t.pos % t.half) + t.half) % t.half;
+                t.el.style.transform = `translate3d(${(-t.pos).toFixed(2)}px, 0, 0)`;
+            });
+        }
+        requestAnimationFrame(tickMarquee);
+    }
+
     function initCertificatesControls() {
         const rowTop = document.getElementById('marqueeRowTop');
         const rowBottom = document.getElementById('marqueeRowBottom');
@@ -378,6 +429,7 @@
             const bottomCards = CERTIFICATES.slice(8, 16).map((c, i) => createCertCardHTML(c, i + 8)).join('');
             rowTop.innerHTML = topCards + topCards;
             rowBottom.innerHTML = bottomCards + bottomCards;
+            initCertMarqueeMotion(rowTop, rowBottom);
         }
         renderCertGrid();
 

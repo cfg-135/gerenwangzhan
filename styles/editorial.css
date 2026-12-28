@@ -1326,13 +1326,6 @@ body.is-ready .hero-clip {
     will-change: transform;
 }
 
-.marquee-row--left { animation: marqueeLeft 46s linear infinite; }
-.marquee-row--right { animation: marqueeRight 50s linear infinite; }
-.marquee-row:hover { animation-play-state: paused; }
-
-@keyframes marqueeLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes marqueeRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-
 .cert-card {
     width: 300px;
     flex-shrink: 0;
@@ -1777,5 +1770,4 @@ body.is-ready .hero-clip {
         clip-path: none !important;
         transition: none !important;
     }
-    .marquee-row { animation: none !important; }
 }
