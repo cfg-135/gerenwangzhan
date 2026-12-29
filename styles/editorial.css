@@ -1931,14 +1931,29 @@ body.is-ready .hero-clip {
 @media (max-width: 780px) {
     .masthead {
         grid-template-columns: 1fr auto;
-        height: 58px;
+        height: 54px;
     }
     .masthead-nav { display: none; }
+    .masthead-chapter { display: none; }
     .mobile-menu-btn { display: none; }
-    .mobile-dock { display: inline-flex; }
-    .hero { padding-top: 58px; }
+    .mobile-dock {
+        display: inline-flex;
+        bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    }
+    .mobile-dock-btn {
+        height: 38px;
+        padding: 0 0.92rem;
+        font-size: 0.74rem;
+        gap: 0.45rem;
+    }
+    .mobile-dock-top {
+        width: 38px;
+        height: 38px;
+        font-size: 0.84rem;
+    }
+    .hero { padding-top: 54px; }
     .hero-inner {
-        padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px));
     }
     .ed-section {
         padding: clamp(4.2rem, 8.5vh, 6.2rem) 0;
@@ -1952,11 +1967,13 @@ body.is-ready .hero-clip {
     .robot-spread,
     .about-top,
     .ican-spread { grid-template-columns: 1fr; }
+    .about-summary { order: -1; }
+    .brief-list { margin-bottom: 0; }
     .award-diptych { max-width: 540px; margin: 0 auto; width: 100%; }
     .robot-copy { position: static; }
     .view-tabs { padding-left: 0; border-left: none; }
     .contact-section {
-        padding-bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px));
     }
     .lightbox {
         padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
@@ -1965,11 +1982,15 @@ body.is-ready .hero-clip {
     .lightbox-stage { min-height: 240px; max-height: 54vh; padding: 1rem 1rem 2.2rem; }
     .lightbox-aside { border-left: none; border-top: 1px solid var(--line); }
     .toast {
-        bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+        bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
     }
 }
 
 @media (max-width: 680px) {
+    .focus-title {
+        font-size: clamp(1.34rem, 5.3vw, 1.75rem);
+        letter-spacing: 0.04em;
+    }
     .hero-top-meta span:last-child { display: none; }
     .wordmark-upright,
     .wordmark-italic {
