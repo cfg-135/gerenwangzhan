@@ -69,18 +69,35 @@
         </div>
     </header>
 
-    <!-- Mobile Drawer -->
-    <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
-        <div class="mobile-drawer-links">
-            <a href="#shenfer" data-mobile-link>Shenfer <span>01</span></a>
-            <a href="#national" data-mobile-link>国赛与履历 <span>02</span></a>
-            <a href="#robot" data-mobile-link>团队小车 <span>03</span></a>
-            <a href="#games" data-mobile-link>独立游戏 <span>04</span></a>
-            <a href="#archive" data-mobile-link>专业证书 <span>05</span></a>
-            <a href="#contact" data-mobile-link>联系 <span>06</span></a>
+    <!-- Mobile Vaul-Style Bottom Sheet Drawer & Floating Thumb Dock (Mobile <= 780px only) -->
+    <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" aria-hidden="true"></div>
+    <div class="mobile-drawer" id="mobileDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="章节导航">
+        <div class="sheet-grab" id="mobileSheetGrab" aria-hidden="true"><span></span></div>
+        <div class="sheet-head">
+            <span>目录 · INDEX</span>
+            <button type="button" class="sheet-close" id="mobileSheetClose" aria-label="关闭目录">&times;</button>
         </div>
-        <div class="mobile-drawer-foot">侯子奥 · 2026</div>
+        <div class="mobile-drawer-links">
+            <a href="#shenfer" data-mobile-link data-chapter-link="shenfer">Shenfer · AI 伙伴 <span>01</span></a>
+            <a href="#national" data-mobile-link data-chapter-link="national">国赛与履历 <span>02</span></a>
+            <a href="#robot" data-mobile-link data-chapter-link="robot">团队小车 <span>03</span></a>
+            <a href="#games" data-mobile-link data-chapter-link="games">独立游戏 <span>04</span></a>
+            <a href="#archive" data-mobile-link data-chapter-link="archive">十六项 AI 凭证 <span>05</span></a>
+            <a href="#contact" data-mobile-link data-chapter-link="contact">联系方式 <span>06</span></a>
+        </div>
+        <div class="mobile-drawer-foot">侯子奥 · 2026 · 下滑关闭</div>
     </div>
+
+    <nav class="mobile-dock" id="mobileDock" aria-label="移动端底部导航">
+        <button type="button" class="mobile-dock-btn" id="mobileDockMenu" aria-expanded="false" aria-controls="mobileDrawer">
+            <span class="dock-dot" aria-hidden="true"></span>
+            <span class="dock-chapter" id="mobileDockChapter">00 / 06</span>
+            <span class="dock-sep" aria-hidden="true">·</span>
+            <span class="dock-title" id="mobileDockTitle">封面</span>
+            <span class="dock-bars" aria-hidden="true"><span></span><span></span></span>
+        </button>
+        <button type="button" class="mobile-dock-top" id="mobileDockTop" aria-label="回到顶部">↑</button>
+    </nav>
 
     <main id="top">
         <!-- ================================================================
@@ -122,7 +139,8 @@
                 </div>
 
                 <div class="hero-foot hero-anim" style="--d:0.46s">
-                    <span>移动光标搅动墨韵流体 · 点击扩散</span>
+                    <span class="hero-hint-desktop">移动光标搅动墨韵流体 · 点击扩散</span>
+                    <span class="hero-hint-touch">轻触或滑动搅动墨韵 · 轻点扩散</span>
                     <a href="#shenfer" class="cover-next magnetic" data-scroll-to="#shenfer">向下滑动 ↓</a>
                 </div>
             </div>
@@ -261,9 +279,9 @@
                         <p class="sec-kicker">03　实践</p>
                         <h2 class="focus-title focus-reveal">智能交通基地 · 团队小车</h2>
                         <p class="lead-para">
-                            软件组成员，负责小车代码调试与电控联调，备战 RM 全国赛。
+                            软件组成员，负责小车代码调试与电控联调。
                         </p>
-                        <p class="inline-meta">太原理工大学　/　软件组　/　RM 竞赛</p>
+                        <p class="inline-meta">太原理工大学　/　软件组</p>
                     </div>
 
                     <div class="robot-collage">
@@ -401,8 +419,9 @@
     <!-- ===== Fullscreen Lightbox ===== -->
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lightboxTitle">
         <div class="lightbox-shell">
-            <div class="lightbox-stage">
+            <div class="lightbox-stage" id="lightboxStage">
                 <img id="lightboxImg" src="" alt="">
+                <span class="lightbox-gesture-hint" aria-hidden="true">左右滑切图 · 下拉关闭</span>
             </div>
             <div class="lightbox-aside">
                 <div>

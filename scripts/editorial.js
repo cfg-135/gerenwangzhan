@@ -156,6 +156,18 @@
     function initNativeScrollEngine() {
         const masthead = document.getElementById('masthead');
         const mastheadChapter = document.getElementById('mastheadChapter');
+        const mobileDockChapter = document.getElementById('mobileDockChapter');
+        const mobileDockTitle = document.getElementById('mobileDockTitle');
+        const mobileChapterLinks = [...document.querySelectorAll('[data-chapter-link]')];
+        const chapterNames = {
+            hero: '封面',
+            shenfer: 'Shenfer',
+            national: '国赛履历',
+            robot: '团队小车',
+            games: '独立游戏',
+            archive: 'AI 证书',
+            contact: '联系'
+        };
         const heroEl = document.getElementById('hero');
         const heroInner = heroEl?.querySelector('.hero-inner');
         const railBar = document.getElementById('scrollRailBar');
@@ -230,8 +242,14 @@
             if (activeEl) {
                 const id = activeEl.id;
                 navLinks.forEach((link) => link.classList.toggle('is-active', link.dataset.section === id));
-                if (mastheadChapter && activeEl.dataset.chapter) {
-                    mastheadChapter.textContent = `${activeEl.dataset.chapter} / 06`;
+                mobileChapterLinks.forEach((link) => link.classList.toggle('is-active', link.dataset.chapterLink === id));
+                if (activeEl.dataset.chapter) {
+                    const text = `${activeEl.dataset.chapter} / 06`;
+                    if (mastheadChapter) mastheadChapter.textContent = text;
+                    if (mobileDockChapter) mobileDockChapter.textContent = text;
+                }
+                if (mobileDockTitle && chapterNames[id]) {
+                    mobileDockTitle.textContent = chapterNames[id];
                 }
             }
 
@@ -407,12 +425,13 @@
             lastNow = now;
 
             if (!inView || activeCertView !== 'marquee') return;
+            const mobileScale = window.innerWidth <= 680 ? 0.65 : 1.0;
             tracks.forEach((t) => {
                 if (t.half <= 0) measure();
                 if (t.half <= 0) return;
 
                 t.factor += (t.targetFactor - t.factor) * 0.08;
-                t.pos += t.dir * t.baseSpeed * t.factor * dt;
+                t.pos += t.dir * t.baseSpeed * mobileScale * t.factor * dt;
                 // Sub-pixel seamless wrap using exact duplicate start offset
                 t.pos = ((t.pos % t.half) + t.half) % t.half;
                 t.el.style.transform = `translate3d(${(-t.pos).toFixed(2)}px, 0, 0)`;
@@ -679,6 +698,63 @@
                 renderLightboxItem();
             }
         });
+
+        // PhotoSwipe-inspired mobile touch gestures: horizontal swipe prev/next & swipe-down dismiss
+        const lbModal = document.getElementById('lightbox');
+        const lbStage = document.getElementById('lightboxStage');
+        const lbShell = lbModal?.querySelector('.lightbox-shell');
+        const lbImg = document.getElementById('lightboxImg');
+        if (lbModal && lbStage && lbShell && lbImg) {
+            let startX = 0, startY = 0, dx = 0, dy = 0, axis = null;
+
+            lbStage.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                dx = 0;
+                dy = 0;
+                axis = null;
+                lbImg.style.transition = 'none';
+                lbShell.style.transition = 'none';
+            }, { passive: true });
+
+            lbStage.addEventListener('touchmove', (e) => {
+                if (e.touches.length !== 1) return;
+                dx = e.touches[0].clientX - startX;
+                dy = e.touches[0].clientY - startY;
+                if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+                    axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+                }
+                if (axis === 'x' && lightboxItems.length > 1) {
+                    lbImg.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+                } else if (axis === 'y' && dy > 0) {
+                    const p = Math.min(1, dy / 260);
+                    lbShell.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(${(1 - p * 0.06).toFixed(3)})`;
+                    lbModal.style.background = `rgba(15, 14, 13, ${(0.92 * (1 - p * 0.65)).toFixed(3)})`;
+                }
+            }, { passive: true });
+
+            lbStage.addEventListener('touchend', () => {
+                lbImg.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+                lbShell.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+
+                if (axis === 'x' && lightboxItems.length > 1 && Math.abs(dx) > 55) {
+                    if (dx < 0) {
+                        lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+                    } else {
+                        lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+                    }
+                    renderLightboxItem();
+                } else if (axis === 'y' && dy > 95) {
+                    closeLightbox();
+                }
+
+                lbImg.style.transform = '';
+                lbShell.style.transform = '';
+                lbModal.style.background = '';
+                axis = null;
+            }, { passive: true });
+        }
     }
 
     // ======================================================================
@@ -768,25 +844,62 @@
         });
 
         document.getElementById('backToTop')?.addEventListener('click', () => scrollToTarget('#top'));
+        document.getElementById('mobileDockTop')?.addEventListener('click', () => scrollToTarget('#top'));
 
+        // Vaul-inspired bottom sheet drawer (triggered by floating dock or header button)
         const menuBtn = document.getElementById('mobileMenuBtn');
+        const dockMenuBtn = document.getElementById('mobileDockMenu');
+        const sheetClose = document.getElementById('mobileSheetClose');
+        const sheetBackdrop = document.getElementById('mobileSheetBackdrop');
+        const sheetGrab = document.getElementById('mobileSheetGrab');
         const drawer = document.getElementById('mobileDrawer');
-        if (menuBtn && drawer) {
-            menuBtn.addEventListener('click', () => {
-                const open = drawer.classList.toggle('is-open');
-                menuBtn.setAttribute('aria-expanded', String(open));
-                drawer.setAttribute('aria-hidden', String(!open));
-            });
+
+        function setSheetOpen(open) {
+            if (!drawer) return;
+            drawer.classList.toggle('is-open', open);
+            drawer.setAttribute('aria-hidden', String(!open));
+            sheetBackdrop?.classList.toggle('is-open', open);
+            sheetBackdrop?.setAttribute('aria-hidden', String(!open));
+            menuBtn?.setAttribute('aria-expanded', String(open));
+            dockMenuBtn?.setAttribute('aria-expanded', String(open));
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+
+        if (drawer) {
+            menuBtn?.addEventListener('click', () => setSheetOpen(!drawer.classList.contains('is-open')));
+            dockMenuBtn?.addEventListener('click', () => setSheetOpen(!drawer.classList.contains('is-open')));
+            sheetClose?.addEventListener('click', () => setSheetOpen(false));
+            sheetBackdrop?.addEventListener('click', () => setSheetOpen(false));
 
             drawer.querySelectorAll('[data-mobile-link]').forEach((a) => {
                 a.addEventListener('click', (e) => {
                     e.preventDefault();
-                    drawer.classList.remove('is-open');
-                    menuBtn.setAttribute('aria-expanded', 'false');
-                    drawer.setAttribute('aria-hidden', 'true');
+                    setSheetOpen(false);
                     scrollToTarget(a.getAttribute('href'));
                 });
             });
+
+            // Vaul swipe-down gesture to dismiss bottom sheet smoothly
+            let sheetStartY = 0;
+            let sheetDy = 0;
+            const dragZone = sheetGrab || drawer;
+            dragZone.addEventListener('touchstart', (e) => {
+                if (!drawer.classList.contains('is-open') || e.touches.length !== 1) return;
+                sheetStartY = e.touches[0].clientY;
+                sheetDy = 0;
+                drawer.style.transition = 'none';
+            }, { passive: true });
+            dragZone.addEventListener('touchmove', (e) => {
+                if (!drawer.classList.contains('is-open') || e.touches.length !== 1) return;
+                sheetDy = Math.max(0, e.touches[0].clientY - sheetStartY);
+                drawer.style.transform = `translateY(${sheetDy.toFixed(1)}px)`;
+            }, { passive: true });
+            dragZone.addEventListener('touchend', () => {
+                drawer.style.transition = '';
+                drawer.style.transform = '';
+                if (sheetDy > 72) setSheetOpen(false);
+                sheetDy = 0;
+            }, { passive: true });
         }
     }
 

@@ -388,9 +388,14 @@
             : { w: base, h: Math.round(base / aspect) };
     }
 
+    function isMobileDevice() {
+        return window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 780;
+    }
+
     function initFBOs() {
-        const sim = computeResolution(144);
-        const dyeRes = computeResolution(640);
+        const mobile = isMobileDevice();
+        const sim = computeResolution(mobile ? 96 : 144);
+        const dyeRes = computeResolution(mobile ? 384 : 640);
         simW = sim.w; simH = sim.h;
         dyeW = dyeRes.w; dyeH = dyeRes.h;
         velocity = createDoubleFBO(simW, simH, rgFormat, filterMode);
@@ -401,7 +406,8 @@
     }
 
     function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        const maxDpr = isMobileDevice() ? 1.25 : 1.75;
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
         const rect = hero.getBoundingClientRect();
         const w = Math.max(2, Math.floor(rect.width * dpr));
         const h = Math.max(2, Math.floor(rect.height * dpr));
@@ -592,16 +598,58 @@
         radialBurst(nx, ny);
     });
 
+    // Multi-touch tracking (PavelDoGreat mobile pattern)
+    const activeTouches = new Map();
+
     hero.addEventListener('touchstart', (e) => {
-        if (!running || !e.touches.length) return;
-        pointer.active = false;
-        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        if (!running || !e.targetTouches.length) return;
+        const rect = hero.getBoundingClientRect();
+        for (const touch of e.changedTouches) {
+            const nx = (touch.clientX - rect.left) / Math.max(1, rect.width);
+            const ny = 1.0 - (touch.clientY - rect.top) / Math.max(1, rect.height);
+            activeTouches.set(touch.identifier, {
+                x: nx,
+                y: ny,
+                color: nextEditorialColor(0.28),
+                moved: false
+            });
+        }
     }, { passive: true });
+
     hero.addEventListener('touchmove', (e) => {
-        if (!running || !e.touches.length) return;
-        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        if (!running || !e.targetTouches.length) return;
+        const rect = hero.getBoundingClientRect();
+        for (const touch of e.targetTouches) {
+            const prev = activeTouches.get(touch.identifier);
+            const nx = (touch.clientX - rect.left) / Math.max(1, rect.width);
+            const ny = 1.0 - (touch.clientY - rect.top) / Math.max(1, rect.height);
+            if (!prev) continue;
+            const dx = Math.max(-880, Math.min(880, (nx - prev.x) * 2400));
+            const dy = Math.max(-880, Math.min(880, (ny - prev.y) * 2400));
+            if (Math.hypot(dx, dy) > 4) {
+                prev.moved = true;
+                splat(nx, ny, dx, dy, prev.color, 0.0032);
+                pointer.lastMove = performance.now();
+            }
+            prev.x = nx;
+            prev.y = ny;
+        }
     }, { passive: true });
-    hero.addEventListener('touchend', () => { pointer.active = false; }, { passive: true });
+
+    hero.addEventListener('touchend', (e) => {
+        if (!running) return;
+        for (const touch of e.changedTouches) {
+            const prev = activeTouches.get(touch.identifier);
+            if (prev && !prev.moved && !e.target.closest('a, button')) {
+                radialBurst(prev.x, prev.y);
+            }
+            activeTouches.delete(touch.identifier);
+        }
+    }, { passive: true });
+
+    hero.addEventListener('touchcancel', () => {
+        activeTouches.clear();
+    }, { passive: true });
 
     // Opening ink ribbon strokes so hero is immediately mesmerizing
     function seedOpeningInk() {
